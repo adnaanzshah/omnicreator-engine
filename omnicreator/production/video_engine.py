@@ -34,17 +34,20 @@ except ImportError:
         )
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-AMIRI_DIR = BASE_DIR / "Amiri"
-FONTS_DIR = BASE_DIR / "fonts"
+BASE_DIR = Path(os.environ.get("OMNICREATOR_WORKSPACE", os.getcwd())).resolve()
+_ENGINE_ROOT = Path(__file__).resolve().parent.parent.parent
+
+# Look for Amiri Arabic font in the active workspace first, then the engine repo root
+AMIRI_DIR = (
+    BASE_DIR / "Amiri" if (BASE_DIR / "Amiri").exists() else _ENGINE_ROOT / "Amiri"
+)
+FONTS_DIR = (
+    BASE_DIR / "fonts" if (BASE_DIR / "fonts").exists() else _ENGINE_ROOT / "fonts"
+)
 OUTPUT_DIR = BASE_DIR / "outputs"
 SPRITE_DIR = BASE_DIR / "assets" / "sprites"
 DYNAMIC_SPRITE_DIR = SPRITE_DIR / "dynamic"
 BROLL_DIR = BASE_DIR / "assets" / "broll"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-SPRITE_DIR.mkdir(parents=True, exist_ok=True)
-DYNAMIC_SPRITE_DIR.mkdir(parents=True, exist_ok=True)
-BROLL_DIR.mkdir(parents=True, exist_ok=True)
 
 AVAILABLE_VOICES = [
     {"id": "en-US-AndrewNeural", "label": "Andrew (Deep, Calm — US)"},
