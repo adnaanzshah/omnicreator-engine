@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 import urllib.request
 from zoneinfo import ZoneInfo
 
-from core.quota_tracker import QuotaTracker
+from omnicreator.core.quota_tracker import QuotaTracker
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = BASE_DIR / "data"
