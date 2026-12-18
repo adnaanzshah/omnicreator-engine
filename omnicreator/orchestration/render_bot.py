@@ -1,4 +1,5 @@
-""" [Block (1) Start : RenderBot Setup & Dynamic DB Topic Picker]"""
+"""[Block (1) Start : RenderBot Setup & Dynamic DB Topic Picker]"""
+
 from datetime import datetime, timedelta, timezone
 from queue import Empty, Queue
 import random
@@ -46,7 +47,7 @@ class RenderBot(BaseBot):
     def _pick_auto_surah_ayah(
         self, rl_pattern: str, rl_winning_tags: List[str]
     ) -> Tuple[int, int, str]:
-        """ [Entry: rl_pattern, rl_winning_tags | Exit: (surah, ayah, reason) from DB]"""
+        """[Entry: rl_pattern, rl_winning_tags | Exit: (surah, ayah, reason) from DB]"""
         hint_text = (rl_pattern + " " + " ".join(rl_winning_tags)).lower()
 
         recent_refs = {
@@ -59,7 +60,8 @@ class RenderBot(BaseBot):
         )
         if ideas:
             matched = [
-                i for i in ideas
+                i
+                for i in ideas
                 if any(
                     tok in str(i.get("title", "")).lower()
                     for tok in hint_text.split()
@@ -68,7 +70,11 @@ class RenderBot(BaseBot):
             ]
             chosen = random.choice(matched or ideas)
             self.db_store.mark_idea_used(chosen["idea_key"])
-            return int(chosen["surah"]), int(chosen["ayah"]), str(chosen.get("title", "x_ai"))
+            return (
+                int(chosen["surah"]),
+                int(chosen["ayah"]),
+                str(chosen.get("title", "x_ai")),
+            )
 
         topics = self.db_store.get_topic_dictionary(limit=30)
         if topics:
@@ -76,7 +82,11 @@ class RenderBot(BaseBot):
             s_hint = int(chosen_t.get("surah_hint") or 0)
             if 1 <= s_hint <= self.db_store.get_surah_catalog_count():
                 _, _, s_total = self.db_store.get_surah_by_seq(s_hint - 1)
-                return s_hint, random.randint(1, max(1, s_total)), str(chosen_t.get("label", "ai_topic"))
+                return (
+                    s_hint,
+                    random.randint(1, max(1, s_total)),
+                    str(chosen_t.get("label", "ai_topic")),
+                )
 
         total_surahs = self.db_store.get_surah_catalog_count()
         if total_surahs > 0:
@@ -85,13 +95,12 @@ class RenderBot(BaseBot):
             )
             return s_num, random.randint(1, max(1, s_total)), s_name
 
-        raise RuntimeError(
-            "No topics, ideas, or surah_catalog rows found in database."
-        )
-""" [Block (1) End : RenderBot Setup & Dynamic DB Topic Picker]"""
+        raise RuntimeError("No topics, ideas, or surah_catalog rows found in database.")
 
+    """ [Block (1) End : RenderBot Setup & Dynamic DB Topic Picker]"""
 
     """ [Block (2) Start : RenderBot Enqueue & Execution Loop]"""
+
     def enqueue_batch(self, config: Dict[str, Any]) -> Dict[str, Any]:
         generation_mode = str(config.get("generation_mode", "manual")).lower()
         rl_pattern = str(config.get("rl_pattern", "") or "")
@@ -152,24 +161,26 @@ class RenderBot(BaseBot):
             publish_dt = (
                 (base_dt + timedelta(minutes=gap_minutes * idx)) if base_dt else None
             )
-            self.queue.put({
-                **config,
-                "ayah_data": ayah_data,
-                "content_type": content_type,
-                "width": width,
-                "height": height,
-                "duration": duration,
-                "strict_duration": strict_duration,
-                "voice": voice,
-                "reciter": reciter,
-                "upload_mode": upload_mode,
-                "publish_at_ist": publish_dt,
-                "custom_title": custom_title,
-                "auto_upload": auto_upload,
-                "rl_pattern": rl_pattern,
-                "rl_avoid_pattern": rl_avoid_pattern,
-                "rl_winning_tags": rl_winning_tags,
-            })
+            self.queue.put(
+                {
+                    **config,
+                    "ayah_data": ayah_data,
+                    "content_type": content_type,
+                    "width": width,
+                    "height": height,
+                    "duration": duration,
+                    "strict_duration": strict_duration,
+                    "voice": voice,
+                    "reciter": reciter,
+                    "upload_mode": upload_mode,
+                    "publish_at_ist": publish_dt,
+                    "custom_title": custom_title,
+                    "auto_upload": auto_upload,
+                    "rl_pattern": rl_pattern,
+                    "rl_avoid_pattern": rl_avoid_pattern,
+                    "rl_winning_tags": rl_winning_tags,
+                }
+            )
 
         self.set_state("queued", f"Queued {len(ayahs)} item(s)", self.queue.qsize())
         self.log(
@@ -259,15 +270,18 @@ class RenderBot(BaseBot):
         self.set_state("idle", f"Done {out_path.name}", remaining)
 
         if job.get("auto_upload") and ctype != "post":
-            self._enqueue_upload({
-                "path": str(out_path),
-                "title": seo_meta["title"],
-                "description": seo_meta["description"],
-                "tags": seo_meta["tags"],
-                "mode": job["upload_mode"],
-                "publish_at_ist": job.get("publish_at_ist"),
-                "playlist_title": (
-                    f"Surah {ayah_data['surah_name']} — {self.context.channel_name}"
-                ),
-            })
+            self._enqueue_upload(
+                {
+                    "path": str(out_path),
+                    "title": seo_meta["title"],
+                    "description": seo_meta["description"],
+                    "tags": seo_meta["tags"],
+                    "mode": job["upload_mode"],
+                    "publish_at_ist": job.get("publish_at_ist"),
+                    "playlist_title": (
+                        f"Surah {ayah_data['surah_name']} — {self.context.channel_name}"
+                    ),
+                }
+            )
+
     """ [Block (2) End : RenderBot Enqueue & Execution Loop]"""
