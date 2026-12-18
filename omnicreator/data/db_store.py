@@ -7,7 +7,9 @@ import sqlite3
 import threading
 from typing import Any, Dict, List, Optional, Tuple
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+import os
+
+BASE_DIR = Path(os.environ.get("OMNICREATOR_WORKSPACE", os.getcwd())).resolve()
 DB_PATH = BASE_DIR / "data" / "studio.db"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 

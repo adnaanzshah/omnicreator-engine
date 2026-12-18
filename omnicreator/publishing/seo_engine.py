@@ -4,7 +4,9 @@ from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+import os
+
+BASE_DIR = Path(os.environ.get("OMNICREATOR_WORKSPACE", os.getcwd())).resolve()
 CONFIG_FILE = BASE_DIR / "studio_config.txt"
 
 

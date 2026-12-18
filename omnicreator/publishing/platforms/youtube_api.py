@@ -10,7 +10,9 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
 
-BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
+import os
+
+BASE_DIR = Path(os.environ.get("OMNICREATOR_WORKSPACE", os.getcwd())).resolve()
 CLIENT_SECRET = BASE_DIR / "client_secret.json"
 TOKEN_FILE = BASE_DIR / "token.json"
 SCOPES = [
