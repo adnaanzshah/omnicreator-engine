@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 import json
+import os
 from pathlib import Path
 import random
 import re
@@ -18,7 +19,9 @@ from core.storage_manager import DynamicStorageManager
 from core.video_engine import DYNAMIC_SPRITE_DIR
 from omnicreator.runner.issue_tracker import IssueTracker
 
-BASE_DIR = Path(__file__).resolve().parent
+# Always resolve workspace to the active channel/engine folder (Path.cwd()),
+# NOT the omnicreator-engine code folder.
+BASE_DIR = Path(os.environ.get("OMNICREATOR_WORKSPACE", os.getcwd())).resolve()
 CONFIG_FILE = BASE_DIR / "studio_config.txt"
 CHANNEL_FILE = BASE_DIR / "channel.txt"
 LAST_UPLOAD_JSON = BASE_DIR / "data" / "last_upload.json"
