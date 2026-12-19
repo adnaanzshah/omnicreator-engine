@@ -152,7 +152,6 @@ def _parse_iso_utc(raw: str) -> Optional[datetime]:
 
 """ [Block (2) End : Safety, FIFO Sprite Prune & Slot Helpers]"""
 
-
 """ [Block (3) Start : YouTube Buffer Inspection & X AI Idea Sync]"""
 
 
@@ -245,6 +244,7 @@ def inspect_youtube_buffer(
     return {
         "scheduled_count": scheduled_count,
         "furthest_utc": furthest_utc,
+        "future_dates": future_dates,
         "buffer_days": buffer_days,
         "recommended_daily": recommended,
         "next_start_utc": next_start_utc,
@@ -777,16 +777,33 @@ def run_cloud_batch(
         )
 
     pillars = ["series", "x_ai", "sunnah"]
+    existing_utc_dates: List[datetime] = list(buffer_info.get("future_dates") or [])
+    min_gap_sec = max(1800, int(cfg.get("GAP_MINUTES", 180)) * 60)
     base_schedule_utc = buffer_info["next_start_utc"]
     slots_pool: List[datetime] = []
-    for day_offset in range(0, 4):
+    for day_offset in range(0, 7):
         slots_pool.extend(
             build_daily_slots_ist(base_schedule_utc + timedelta(days=day_offset))
         )
     now_ist_floor = datetime.now(timezone.utc).astimezone(IST) + timedelta(minutes=30)
-    future_slots = [
-        s for s in slots_pool if s > now_ist_floor
-    ] or build_daily_slots_ist(datetime.now(timezone.utc) + timedelta(days=1))
+    furthest_utc = buffer_info.get("furthest_utc")
+    future_slots = []
+    for s in slots_pool:
+        s_utc = s.astimezone(timezone.utc)
+        if s <= now_ist_floor:
+            continue
+        if furthest_utc and (s_utc - furthest_utc).total_seconds() < min_gap_sec:
+            continue
+        if any(
+            abs((s_utc - ex).total_seconds()) < min_gap_sec for ex in existing_utc_dates
+        ):
+            continue
+        future_slots.append(s)
+    if not future_slots:
+        fallback_base = (furthest_utc or datetime.now(timezone.utc)) + timedelta(
+            seconds=min_gap_sec
+        )
+        future_slots = [fallback_base.astimezone(IST)]
 
     uploaded_ok = 0
     last_video = "None"
